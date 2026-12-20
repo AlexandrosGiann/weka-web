@@ -30,6 +30,12 @@
     P1.prepared = { src: d, data: p.data, notes: p.notes, stats: T.stats(p.data) };
     return P1.prepared;
   }
+  /** Opens a data file and stays on this page (App.openData would switch to Preprocess). */
+  const openHere = async () => {
+    const f = await App.openFileDialog();
+    if (!f) return;
+    try { const d = await App.parseFile(f); App.loadNew(d, f.name); App.go('project1'); } catch (e) { App.error(e); }
+  };
   const ready = (p) => p && T.textAttribute(p.data) >= 0 && p.data.classIndex >= 0 && p.data.classAttr.type === 'nominal';
   const results = () => (P1.run ? P1.run.results : P1.partial);
 
@@ -98,7 +104,7 @@
     if (!p) {
       return card('data', 'data', L`1 · Data`, h('div',
         h('p', L`Open the file of the project (customer_support.arff or customer_support.csv). It is read here, in the browser; nothing is uploaded.`),
-        h('div.btn-group', h('button.btn.primary', { on: { click: App.openData } }, App.icon('upload'), L`Open file`)),
+        h('div.btn-group', h('button.btn.primary', { on: { click: openHere } }, App.icon('upload'), L`Open file`)),
         h('p.small.muted', { style: { marginTop: '10px' } }, L`Data source: `, ATTRIBUTION)));
     }
     const s = p.stats, d = p.data;
@@ -106,7 +112,7 @@
     for (const n of p.notes) body.appendChild(note(n));
     if (!ready(p)) {
       body.appendChild(note(L`This data set has no text (string) attribute and nominal class. Open customer_support.arff / .csv, or a CSV file with a text column and a category column.`, true));
-      body.appendChild(h('div.btn-group', { style: { marginTop: '10px' } }, h('button.btn.primary', { on: { click: App.openData } }, App.icon('upload'), L`Open file`)));
+      body.appendChild(h('div.btn-group', { style: { marginTop: '10px' } }, h('button.btn.primary', { on: { click: openHere } }, App.icon('upload'), L`Open file`)));
       return card('data', 'data', L`1 · Data`, body);
     }
     const stat = (label, value, sub) => h('div.stat', h('div.label', label), h('div.value', value), sub ? h('div.sub', sub) : null);
@@ -449,7 +455,7 @@
       const page = h('div.page.p1');
       page.appendChild(App.pageHead(L`AI for Business — Project 1: Customer Support Message Routing`,
         L`Classify customer-support messages into categories with WEKA's text pipeline (StringToWordVector + FilteredClassifier), compare five models and route each message to a team. Everything runs in your browser.`,
-        h('button.btn', { on: { click: App.openData } }, App.icon('upload'), L`Open file`)));
+        h('button.btn', { on: { click: openHere } }, App.icon('upload'), L`Open file`)));
       const stepsHolder = h('div');
       refreshSteps = () => App.clear(stepsHolder).appendChild(stepsCard(prepared()));
       refreshSteps();

@@ -356,9 +356,9 @@
       const thr = opt.threshold ?? 0.6, mthr = opt.marginThreshold ?? 0.2;
       out.lowConfidence = out.top < thr || out.margin < mthr || present.length === 0;
       out.reasons = [];
-      if (present.length === 0) out.reasons.push('none of the words is in the training vocabulary');
-      if (out.top < thr) out.reasons.push(`top probability ${out.top.toFixed(2)} < ${thr}`);
-      if (out.margin < mthr) out.reasons.push(`margin to the runner-up ${out.margin.toFixed(2)} < ${mthr}`);
+      if (present.length === 0) out.reasons.push(L`none of the words is in the training vocabulary`);
+      if (out.top < thr) out.reasons.push(L`top probability ${out.top.toFixed(2)} < ${thr}`);
+      if (out.margin < mthr) out.reasons.push(L`margin to the runner-up ${out.margin.toFixed(2)} < ${mthr}`);
       // empirical accuracy of the cross-validation predictions with a similar top probability
       const rel = entry.result.reliability || [];
       const band = rel.find((b) => out.top >= b.from && (out.top < b.to || b.to === 1));

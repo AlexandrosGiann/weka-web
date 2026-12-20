@@ -575,3 +575,5 @@ pre.output, .paper .rpre, .cmdline, .mono { font-variant-ligatures: none; font-f
 .p1 .cm td.cell { width: 46px; height: 32px; font-size: 12px; border-radius: 6px; }
 .p1 .cm th { max-width: 96px; font-size: 11px; }
 .p1-node { overflow-wrap: break-word; font-size: 12.5px; padding: 8px 6px; }
+#p1-results .tbl th:first-child, #p1-results .tbl td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 2; box-shadow: 1px 0 0 var(--border); }
+#p1-results .tbl tr.selected td:first-child { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }

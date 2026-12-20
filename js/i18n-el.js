@@ -499,5 +499,9 @@ I18N.add('el', {
  "26 algorithms, cross-validation, ROC, cost comparison, tree diagrams": "26 αλγόριθμοι, cross-validation, ROC, σύγκριση κόστους, γραφικά δέντρα",
  "Text classification": "Ταξινόμηση κειμένου",
  "Customer-support routing (AI for Business, Project 1): five text classifiers, explanations, playground": "Δρομολόγηση μηνυμάτων υποστήριξης (AI for Business, Project 1): πέντε ταξινομητές κειμένου, εξηγήσεις, playground",
- "in {0} messages, e.g. {{Order Number}}": "σε {0} μηνύματα, π.χ. {{Order Number}}"
+ "in {0} messages, e.g. {{Order Number}}": "σε {0} μηνύματα, π.χ. {{Order Number}}",
+ "none of the words is in the training vocabulary": "καμία λέξη δεν υπάρχει στο λεξιλόγιο εκπαίδευσης",
+ "top probability {0} < {1}": "μέγιστη πιθανότητα {0} < {1}",
+ "margin to the runner-up {0} < {1}": "διαφορά από τη δεύτερη κατηγορία {0} < {1}",
+ "Δ = probability of the predicted class minus the probability without the word. ⚑ = removing the word changes the prediction.": "Δ = πιθανότητα της προβλεπόμενης κατηγορίας μείον την πιθανότητα χωρίς τη λέξη. ⚑ = η αφαίρεση της λέξης αλλάζει την πρόβλεψη."
 });

@@ -112,7 +112,15 @@
       this.numSubsets = 0; this.splitPoint = Number.MAX_VALUE; this.infoGain = 0; this.gainRatio = 0;
       const a = d.attributes[this.att];
       if (a.type === 'nominal') { this.complexity = a.values.length; this.index = this.complexity; this.nominal = true; this.handleEnumerated(d); }
-      else { this.complexity = 2; this.index = 0; this.nominal = false; d.sortBy(this.att); this.handleNumeric(d); }
+      else {
+        this.complexity = 2; this.index = 0; this.nominal = false;
+        // a constant attribute without missing values: sorting (stable) would not move any row and no split point exists
+        const att = this.att, rows = d.rows, v0 = rows.length ? rows[0][att] : NaN;
+        let constant = v0 === v0;
+        for (let i = 1; constant && i < rows.length; i++) if (rows[i][att] !== v0) constant = false;
+        if (constant) return this;
+        d.sortBy(att); this.handleNumeric(d);
+      }
       return this;
     }
     handleEnumerated(d) {
@@ -497,7 +505,7 @@
         if (v !== v) { for (let b = 0; b < nb; b++) if (props[b] > 0) { brRows[b].push(rows[i]); brW[b].push(ws[i] * props[b]); } }
         else { const b = best.nominal ? v : v < best.split ? 0 : 1; brRows[b].push(rows[i]); brW[b].push(ws[i]); }
       }
-      node.att = best.att; node.split = best.split; node.nominal = best.nominal; node.props = props;
+      node.att = best.att; node.split = best.split; node.nominal = best.nominal; node.props = props; node.gain = best.gain; node.w = totalW;
       node.children = brRows.map((rr, b) => {
         const cd = rr.length ? this.classDist(rr, brW[b]) : dist;
         return this.grow(rr, brW[b], cd, attIdx, rand, depth + 1);
@@ -520,6 +528,11 @@
         let ok = 0; for (const p of props) if (p > 0) ok++;
         if (ok < 2) return null;
         return { att, nominal: true, numBranches: nv, gain: score(bags), props: props.map((p) => p / tot) };
+      }
+      { // constant attribute: no split point (same result as sorting, much faster on sparse text data)
+        const v0 = rows[known[0]][att]; let k = 1;
+        while (k < known.length && rows[known[k]][att] === v0) k++;
+        if (k === known.length) return null;
       }
       const sorted = known.slice().sort((a, b) => rows[a][att] - rows[b][att]);
       const left = this.nominal ? U.zeros(nc) : { s: 0, ss: 0, w: 0 };
@@ -654,6 +667,16 @@
         this.oob = tot > 0 ? (this.nominal ? err / tot : Math.sqrt(err / tot)) : NaN;
       }
       return this;
+    }
+    /** Mean decrease in impurity per attribute: Σ over the trees' split nodes of (node weight / root weight) × gain, averaged over trees. */
+    importance() {
+      const imp = new Float64Array(this.header.numAttributes);
+      for (const t of this.trees) {
+        const rootW = t.root.w || 1;
+        const rec = (n) => { if (n.leaf || !n.children) return; imp[n.att] += (n.w / rootW) * n.gain; n.children.forEach(rec); };
+        rec(t.root);
+      }
+      return Array.from(imp, (v) => v / Math.max(1, this.trees.length));
     }
     distributionForRow(r) {
       const out = U.zeros(this.nominal ? this.header.numClasses : 1);

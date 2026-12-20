@@ -353,7 +353,7 @@
     for (let j = 0; j < data.numAttributes; j++) {
       if (j === data.classIndex) continue;
       const a = data.attributes[j];
-      if (a.type === 'string') throw new Error(L`Το χαρακτηριστικό "${a.name}" είναι τύπου string. Αφαίρεσέ το ή μετέτρεψέ το (π.χ. StringToNominal) πρώτα.`);
+      if (a.type === 'string' && !cap.stringAttrs) throw new Error(L`Το χαρακτηριστικό "${a.name}" είναι τύπου string. Αφαίρεσέ το ή μετέτρεψέ το (π.χ. StringToNominal) πρώτα.`);
       if (a.type === 'nominal' && cap.nominalAttrs === false) throw new Error(L`Ο ${spec.name} δέχεται μόνο αριθμητικά χαρακτηριστικά ("${a.name}" είναι nominal). Δοκίμασε το φίλτρο NominalToBinary.`);
       if (a.type !== 'nominal' && cap.numericAttrs === false) throw new Error(L`Ο ${spec.name} δέχεται μόνο nominal χαρακτηριστικά ("${a.name}" είναι αριθμητικό). Δοκίμασε το φίλτρο Discretize.`);
     }

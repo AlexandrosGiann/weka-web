@@ -44,8 +44,8 @@
       }
       const d = App.state.data;
       const features = [
-        ['filter', L`Προεπεξεργασία`, L`19 φίλτρα, ιστογράμματα, αναίρεση αλλαγών`],
-        ['tree', L`Ταξινόμηση & παλινδρόμηση`, L`25 αλγόριθμοι, cross-validation, ROC, σύγκριση κόστους, γραφικά δέντρα`],
+        ['filter', L`Προεπεξεργασία`, L`21 filters (StringToWordVector for text included), histograms, undo`],
+        ['tree', L`Ταξινόμηση & παλινδρόμηση`, L`26 algorithms, cross-validation, ROC, cost comparison, tree diagrams`],
         ['cluster', L`Ομαδοποίηση`, L`k-means, EM, ιεραρχική με δενδρόγραμμα`],
         ['link', L`Κανόνες συσχέτισης`, 'Apriori & FPGrowth'],
         ['select', L`Επιλογή χαρακτηριστικών`, 'InfoGain, CFS, ReliefF, PCA, Wrapper'],
@@ -53,6 +53,7 @@
         ['globe', L`Web data`, L`Tables from web pages, CSV/JSON and Wikipedia — robots.txt and rate limits respected`],
         ['chat', L`AI assistant`, L`Ask in English or Greek; it runs algorithms for you. Local models for voice and images`],
         ['code', L`Python / Colab`, L`Run Colab notebooks (OR-Tools, Pyro, matplotlib) in the browser; export any model to Colab`],
+        ['text', L`Text classification`, L`Customer-support routing (AI for Business, Project 1): five text classifiers, explanations, playground`],
         ['report', L`Report (PDF)`, L`Export the whole session — data, steps, results, charts — as PDF`],
         ['video', L`Video tutorials`, L`Step-by-step videos in English and Greek`],
         ['sparkles', L`Same results as Weka`, L`Algorithms checked against Weka 3.8.7 — most match it exactly`],
@@ -247,9 +248,27 @@
   const KIND_LABELS = { 'unsup-attribute': 'Unsupervised · attribute', 'unsup-instance': 'Unsupervised · instance', 'sup-attribute': 'Supervised · attribute', 'sup-instance': 'Supervised · instance' };
   function filterCard() {
     const runner = App.runner();
+    // StringToWordVector: vocabulary preview (words, frequency, document frequency) before applying the filter
+    const vocabBox = h('div');
+    const showVocabTool = (spec) => {
+      App.clear(vocabBox);
+      if (!spec || spec.name !== 'StringToWordVector') return;
+      const out = h('div');
+      vocabBox.append(h('button.btn.sm', { style: { marginTop: '8px' }, on: { click: () => {
+        try {
+          const { opts } = cfg.get(), f = spec.create(Object.assign({}, opts));
+          f.setInput(App.state.data);
+          const v = f.vocabulary().sort((a, b) => b.tf - a.tf || (a.word < b.word ? -1 : 1));
+          App.clear(out).append(h('div.small.muted', { style: { margin: '6px 0' } }, L`${v.length} words`),
+            h('div.table-wrap', { style: { maxHeight: '260px' } }, h('table.tbl.compact', h('thead', h('tr', h('th', L`Word`), h('th.num', L`Frequency`), h('th.num', L`Messages (df)`))),
+              h('tbody', v.slice(0, 300).map((w) => h('tr', h('td', w.word), h('td.num', w.tf), h('td.num', w.df)))))));
+        } catch (e) { App.error(e); }
+      } } }, App.icon('search'), L`Preview vocabulary`), out);
+    };
     const cfg = App.algoConfig({
       items: W.filters, storeKey: 'filter', defaultName: 'Normalize',
       groupOf: (s) => (s.supervised ? 'sup-' : 'unsup-') + s.kind, groupLabels: KIND_LABELS,
+      onChange: (spec) => { if (vocabBox.dataset.spec !== spec.name) { vocabBox.dataset.spec = spec.name; showVocabTool(spec); } },
     });
     const apply = async () => {
       const d = App.state.data;
@@ -268,7 +287,7 @@
     const hist = h('div.history', ops.slice(-6).reverse().map((o) => h('div.h', h('span.dot'), h('span', { style: { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, o.label), h('span.muted.small', App.timeStr(o.time)))));
     return h('div.card', App.cardHead('filter', L`Φίλτρο`),
       h('div.card-body', h('div.grid', { style: { gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)', gap: '22px' } },
-        h('div', cfg.el),
+        h('div', cfg.el, vocabBox),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
           h('button.btn.primary.lg.block', { on: { click: apply } }, App.icon('wand'), L`Εφαρμογή φίλτρου`), runner.el,
           h('div.callout', App.icon('info'), h('div', L`Τα φίλτρα αλλάζουν το τρέχον σύνολο. Μπορείς πάντα να κάνεις `, h('b', L`Αναίρεση`), ' (Ctrl+Z).')),

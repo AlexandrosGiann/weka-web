@@ -1,0 +1,21 @@
+% Small hand-written text data set for the Weka Web tests (not from any external source).
+@relation tiny-text
+
+@attribute message string
+@attribute category {BILLING,SHIPPING,ACCOUNT}
+
+@data
+'I can\'t pay my bill, the payment failed!',BILLING
+'Where is my invoice for order {{Order Number}}?',BILLING
+'Payment payment PAYMENT: charged twice for the bill',BILLING
+'The bill shows a wrong amount (billing error)',BILLING
+'Change the shipping address of my order',SHIPPING
+'My parcel has not arrived; where is the delivery?',SHIPPING
+'Shipping to Zürich takes how long? shipping shipping',SHIPPING
+'Update the delivery address to the new address',SHIPPING
+'I forgot my password and cannot log in',ACCOUNT
+'Delete my account, please; delete it today',ACCOUNT
+'How do I create an account? Ελληνικά καλημέρα',ACCOUNT
+'Reset the password of my user account',ACCOUNT
+?,ACCOUNT
+'Payment for the account was refused',?

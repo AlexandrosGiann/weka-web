@@ -528,13 +528,54 @@
       data = data.withoutMissingClass();
       this.train = data;
       this.dist = new EuclideanDistance(data, data.classIndex);
+      this.prepareSparse();
       this.k = this.K;
       if (this.X && this.K > 1) this.crossValidateK();
       return this;
     }
+    /** Sparse fast path for word vectors: only non-zero terms are added, in attribute order, so every distance is bit-identical
+     * to the dense sum (adding 0 changes nothing). Used when all non-class attributes are numeric, nothing is missing and
+     * normalised zero is zero (min = 0 or constant), which holds for StringToWordVector output. */
+    prepareSparse() {
+      const t = this.train, ci = t.classIndex, na = t.numAttributes;
+      this.sparse = null;
+      if (na < 50) return;
+      for (let j = 0; j < na; j++) if (j !== ci && t.attributes[j].type !== 'numeric') return;
+      let nnz = 0;
+      const lists = new Array(t.numInstances);
+      for (let i = 0; i < t.numInstances; i++) {
+        const r = t.rows[i], ix = [];
+        for (let j = 0; j < na; j++) { if (j === ci) continue; const v = r[j]; if (v !== v) return; if (v !== 0) ix.push(j); }
+        nnz += ix.length; lists[i] = Int32Array.from(ix);
+      }
+      if (nnz > 0.25 * t.numInstances * (na - 1)) return;
+      this.sparse = lists;
+    }
+    sparseUsable(row) {
+      if (!this.sparse) return null;
+      const ci = this.train.classIndex, ix = [];
+      for (let j = 0; j < row.length; j++) { if (j === ci) continue; const v = row[j]; if (v !== v) return null; if (v !== 0) ix.push(j); }
+      const mn = this.dist.min, mx = this.dist.max;
+      for (let j = 0; j < mn.length; j++) { if (j === ci) continue; if (mn[j] !== 0 && mn[j] === mn[j] && mx[j] !== mn[j]) return null; }
+      return ix;
+    }
     neighbours(row, k, exclude = -1) {
       const t = this.train, ds = [];
-      for (let i = 0; i < t.numInstances; i++) if (i !== exclude) ds.push([this.dist.distance(row, t.rows[i]), i]);
+      const xi = this.sparseUsable(row);
+      if (xi) {
+        const D = this.dist;
+        for (let i = 0; i < t.numInstances; i++) {
+          if (i === exclude) continue;
+          const yi = this.sparse[i], y = t.rows[i];
+          let s = 0, p = 0, q = 0;
+          while (p < xi.length || q < yi.length) {
+            const a = p < xi.length ? xi[p] : Infinity, b = q < yi.length ? yi[q] : Infinity, j = a < b ? a : b;
+            const d = D.norm(j, row[j]) - D.norm(j, y[j]); s += d * d;
+            if (a === j) p++; if (b === j) q++;
+          }
+          ds.push([Math.sqrt(s), i]);
+        }
+      } else for (let i = 0; i < t.numInstances; i++) if (i !== exclude) ds.push([this.dist.distance(row, t.rows[i]), i]);
       ds.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       let n = Math.min(k, ds.length);
       while (n < ds.length && n > 0 && ds[n][0] === ds[n - 1][0]) n++; // ισοβαθμίες στην k-οστή θέση (όπως LinearNNSearch)

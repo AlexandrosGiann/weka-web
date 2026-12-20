@@ -280,7 +280,17 @@
     /** java Instances.sort(attIndex): σταθερή ταξινόμηση, λείπουσες στο τέλος. */
     sortBy(att) {
       const vals = this.rows.map((r) => r[att]);
-      const order = U.argsort(vals);
+      // small non-negative integers (word presence/counts): a stable counting sort gives exactly the order of the stable argsort
+      let small = vals.length > 64;
+      for (let i = 0; small && i < vals.length; i++) { const v = vals[i]; if (!(v >= 0 && v <= 255 && v === (v | 0))) small = false; }
+      let order;
+      if (small) {
+        const cnt = new Int32Array(257);
+        for (const v of vals) cnt[v + 1]++;
+        for (let k = 1; k < 257; k++) cnt[k] += cnt[k - 1];
+        order = new Array(vals.length);
+        for (let i = 0; i < vals.length; i++) order[cnt[vals[i]]++] = i;
+      } else order = U.argsort(vals);
       this.rows = order.map((i) => this.rows[i]);
       this.weights = order.map((i) => this.weights[i]);
     }
@@ -501,12 +511,15 @@
       const vals = [];
       const seen = new Set();
       for (const r of body) { const s = r[j]; if (isMiss(s)) continue; const t = s.trim(); if (!seen.has(t)) { seen.add(t); vals.push(t); } }
-      return { name: h, type: 'nominal', values: vals };
+      // free-text columns (many distinct, multi-word values) become string attributes, ready for StringToWordVector
+      const isText = typeof W.looksLikeText === 'function' && W.looksLikeText(body.map((r) => r[j]).filter((x) => !isMiss(x)).map((x) => x.trim()));
+      return { name: h, type: isText ? 'string' : 'nominal', values: vals };
     });
+    const lookup = attrs.map((a) => (a.values ? new Map(a.values.map((v, k) => [v, k])) : null));
     const rows = body.map((r) => attrs.map((a, j) => {
       const s = r[j];
       if (isMiss(s)) return NaN;
-      return a.type === 'numeric' ? Number(s.trim()) : a.values.indexOf(s.trim());
+      return a.type === 'numeric' ? Number(s.trim()) : lookup[j].get(s.trim());
     }));
     return new Dataset(name.replace(/\.[^.]+$/, ''), attrs, rows, null, attrs.length - 1);
   };

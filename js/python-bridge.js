@@ -73,6 +73,13 @@
   /** source: {spec, options, data, mode?, folds?, seed?, kind: 'classifier'|'clusterer'} */
   function toNotebook(src) {
     const { spec, options = {}, data } = src;
+    // text classification (FilteredClassifier + StringToWordVector on a string attribute): the Text Lab notebook
+    // (TfidfVectorizer pipeline, no one-hot encoding of the messages)
+    if (spec.name === 'FilteredClassifier' && (options.F || 'StringToWordVector') === 'StringToWordVector' && W.TextLab && W.TextLab.colab && data.attributes.some((a) => a.type === 'string')) {
+      const fo = typeof options.filterOptions === 'object' ? options.filterOptions : W.parseOptions(W.Text.STWV, options.filterOptions || '');
+      const g = W.TextLab.colab({ filterOptions: fo, fileName: (data.relation || 'data') + '.csv' });
+      return { title: g.title, cells: g.cells, ipynb: g.ipynb, py: g.py };
+    }
     const kind = src.kind || (W.clusterers.includes(spec) ? 'clusterer' : 'classifier');
     const nominal = data.classIndex >= 0 && data.classIsNominal();
     const m = (SK[spec.name] || (() => ({ imp: '', ctor: null })))(options, nominal);

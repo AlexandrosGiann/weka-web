@@ -537,3 +537,41 @@ pre.output, .paper .rpre, .cmdline, .mono { font-variant-ligatures: none; font-f
 .py-ml { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .py-tasks input.input { min-width: 70px; }
 @media (max-width: 1100px) { .py-convert { grid-template-columns: 1fr !important; } }
+
+/* ------------------------------------------------------------------ Project 1 (text classification) */
+.p1 .p1-card { scroll-margin-top: 12px; }
+.p1-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; }
+.p1-datagrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.p1 svg { max-width: 100%; height: auto; }
+.p1-steps li { display: flex; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
+.p1-steps li:hover { background: var(--surface-2); }
+.p1-steps .n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--surface-3); color: var(--text-2); }
+.p1-steps li.done .n { background: var(--success); color: #fff; }
+.p1-steps li.current { background: var(--primary-soft); }
+.p1-steps li.current .n { background: var(--primary); color: #fff; }
+.p1-flow { display: flex; align-items: stretch; gap: 8px; }
+#p1-results { display: flex; flex-direction: column; gap: 18px; }
+.p1-node { flex: 1 1 0; min-width: 0; min-height: 64px; display: grid; place-items: center; text-align: center; padding: 10px 12px; border: 1.6px solid var(--primary); border-radius: 12px; background: var(--surface); font-weight: 600; font-size: 13.5px; outline: none; }
+.p1-node.model { background: var(--primary-soft); }
+.p1-node:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+.p1-arrow { align-self: center; color: var(--primary); font-size: 22px; font-weight: 700; }
+.p1-samples { display: flex; flex-direction: column; gap: 6px; }
+.p1-sample { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.p1-sample .pill { flex: none; font-size: 11px; }
+.p1-legend { font-size: 12px; color: var(--text-2); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+.p1-checks { display: flex; flex-direction: column; gap: 6px; }
+.p1-check { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.p1-check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p1-errs { margin: 6px 0 0; padding-left: 20px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.p1-wordgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.p1-wordcard { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.p1-wordcard .t { font-weight: 700; font-size: 13px; padding: 7px 10px; border-left: 4px solid; background: var(--surface-2); }
+.p1-pred { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 10px; padding: 14px; border-radius: 12px; background: var(--primary-soft); }
+.p1-pred.low { background: var(--warning-soft); }
+.p1-pred .big { font-size: 20px; font-weight: 700; }
+.p1-depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; margin-top: 10px; }
+.p1 .mono, .p1-wordcard .mono { font-family: var(--mono); font-size: 12.5px; }
+@media (max-width: 980px) { .p1 .grid { grid-template-columns: 1fr !important; } .p1-pred { grid-template-columns: 1fr; } .p1-flow { flex-direction: column; } .p1-arrow { transform: rotate(90deg); text-align: center; } }
+.p1 .cm td.cell { width: 46px; height: 32px; font-size: 12px; border-radius: 6px; }
+.p1 .cm th { max-width: 96px; font-size: 11px; }
+.p1-node { overflow-wrap: break-word; font-size: 12.5px; padding: 8px 6px; }
